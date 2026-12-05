@@ -3,7 +3,7 @@ name: revisor-alertas
 # La clave del revisor está en el secreto REVISOR_CLAVE (nunca en el código).
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "7,22,37,52 * * * *"   # cada 15 min, fuera de los minutos redondos (GitHub los satura y salta corridas)
   workflow_dispatch:
     inputs:
       modo:
