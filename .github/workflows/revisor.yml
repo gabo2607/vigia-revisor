@@ -29,5 +29,6 @@ jobs:
         env:
           REVISOR_CLAVE: ${{ secrets.REVISOR_CLAVE }}
           MODO: ${{ github.event.inputs.modo }}
+          TZ: America/Lima
         run: |
           if [ "$MODO" = "--simular" ] || [ "$MODO" = "--probar" ]; then python revisor.py https://vigia-pe.vercel.app "$MODO"; else python revisor.py https://vigia-pe.vercel.app; fi
