@@ -1,0 +1,33 @@
+name: revisor-alertas
+# Cada 15 min: calcula las alertas de Vigía para los lugares suscritos y pide al servidor que las envíe.
+# La clave del revisor está en el secreto REVISOR_CLAVE (nunca en el código).
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "normal, --simular (no envía) o --probar (lugares de ejemplo, no envía)"
+        default: "normal"
+concurrency:
+  group: revisor
+  cancel-in-progress: false
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Navegador sin pantalla
+        run: |
+          pip install -q playwright==1.57.0
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Revisar y enviar
+        env:
+          REVISOR_CLAVE: ${{ secrets.REVISOR_CLAVE }}
+          MODO: ${{ github.event.inputs.modo }}
+        run: |
+          if [ "$MODO" = "--simular" ] || [ "$MODO" = "--probar" ]; then python revisor.py https://vigia-pe.vercel.app "$MODO"; else python revisor.py https://vigia-pe.vercel.app; fi
