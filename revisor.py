@@ -74,7 +74,10 @@ def main():
     tipos = {}
     for a in alertas:
         tipos[a["tipo"]] = tipos.get(a["tipo"], 0) + 1
-    resumen = f"{len(subs)} celulares · {len(unicos)} lugares · alertas calculadas: {len(alertas)} {tipos or ''}" + (f" · SIN DATOS DE: {', '.join(faltan)}" if faltan else "")
+    eq = {}
+    for s in subs:
+        eq[s.get("equipo") or "sin tipo"] = eq.get(s.get("equipo") or "sin tipo", 0) + 1
+    resumen = f"{len(subs)} equipos {eq} · {len(unicos)} lugares · alertas calculadas: {len(alertas)} {tipos or ''}" + (f" · SIN DATOS DE: {', '.join(faltan)}" if faltan else "")
     if SIMULAR:
         anotar("SIMULACIÓN (no se envía) · " + resumen)
         for a in alertas:
